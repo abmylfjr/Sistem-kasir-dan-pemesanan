@@ -84,15 +84,41 @@ def proses_bayar_dan_struk(nama_pelanggan, pesanan):
     print("\nTotal yang harus dibayar: Rp", total_bayar)
 
     # Validasi pembayaran dengan Exception Handling
-    while True:
+    uang_tunai = 0
+    pertama = True
+
+    while uang_tunai < total_bayar:
         try:
-            uang_tunai = int(input("Masukkan uang tunai pelanggan: Rp "))
-            if uang_tunai < total_bayar:
-                print("Uang kurang! Minimal Rp", total_bayar)
+            if pertama:
+                tambahan = int(input("Masukkan uang tunai pelanggan: Rp "))
             else:
-                break
+                tambahan = int(input("Masukkan tambahan uang: Rp "))
         except ValueError:
             print("Error: Nominal uang harus berupa angka!")
+            continue
+
+        if tambahan <= 0:
+            print("Nominal harus lebih dari 0!")
+            continue
+
+        uang_tunai = uang_tunai + tambahan
+        pertama = False
+
+        if uang_tunai < total_bayar:
+            print("\nUang kurang! Kekurangan Rp", total_bayar - uang_tunai)
+            pilih = ""
+            while pilih != "1" and pilih != "2":
+                print("1. Tambah uang (bayar kekurangan)")
+                print("2. Batalkan pesanan (kembali)")
+                pilih = input("Pilih opsi: ")
+                if pilih != "1" and pilih != "2":
+                    print("Pilihan tidak valid! Masukkan 1 atau 2.")
+
+            if pilih == "2":
+                print("Pembayaran dibatalkan. Pesanan dihapus.")
+                if uang_tunai > 0:
+                    print("Kembalikan uang pelanggan: Rp", uang_tunai)
+                return False
 
     kembalian = uang_tunai - total_bayar
 
@@ -113,6 +139,7 @@ def proses_bayar_dan_struk(nama_pelanggan, pesanan):
     # Simpan catatan transaksi ke file
     simpan_riwayat(nama_pelanggan, total_bayar)
     print("Transaksi berhasil disimpan ke riwayat_kasir.txt!")
+    return True
 
 
 # BAGIAN 8: PROGRAM UTAMA
